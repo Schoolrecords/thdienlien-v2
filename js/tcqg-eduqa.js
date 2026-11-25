@@ -279,6 +279,73 @@
     ve: ve
   };
 
+  // Chấm mà chưa có căn cứ (25/11/2026) — dùng cho bảng và cho Trợ lý.
+  function canhBaoCham(d) {
+    var coMC2 = {}, r = { chuaMoTa: [], m2ChuaMC: [] };
+    dsHoSo().forEach(function (h) {
+      if (h && h.laCon && +h.muc === 2) (h.tc || []).forEach(function (x) { coMC2[x] = 1; });
+    });
+    (d.tieuChi || []).forEach(function (t) {
+      if (t.daCham && !co(moTa(d, t.code, 1))) r.chuaMoTa.push(t.code);
+      if (window.CO_BANG_MCC && t.self >= 2 && !coMC2[t.code]) r.m2ChuaMC.push(t.code);
+    });
+    return r;
+  }
+
+  // ══════════ CỬA CHO TRỢ LÝ QUẢN TRỊ TRƯỜNG HỌC (25/11/2026) ══════════
+  // Trợ lý (phần mềm trên máy, quy trình /eduqa) mở trang này trong Chrome đã đăng nhập, gọi:
+  //   window.TCQG_EDUQA.choTroLy()          → Promise {namHoc, truong, o:[{muc,cho,o,khoa,noiDung,trangThai,url}],
+  //                                           cham:[{tc,batBuoc,ketQua}], canhBao, minhChung:[{ma,ten,tc,link,ghiChu,muc}], soLieu}
+  //   window.TCQG_EDUQA.danhDauDaChep([khoa]) → Promise {daDanhDau, boQua}
+  // Chỉ gọi danhDauDaChep SAU KHI đã nhập và đọc lại khớp trên EduQA. Không cần tải gói Excel về máy.
+  // Chỉ người giữ bút (BGH, Thư ký hội đồng) đọc được; chỉ BGH đánh dấu được (RLS so_lieu_bao_cao).
+  function choTroLy() {
+    if (!window.duLieuTuDanhGia) return Promise.reject(new Error('Trang chưa tải xong dữ liệu tự đánh giá.'));
+    if (!(window.tcqgDuocXuat ? window.tcqgDuocXuat() : laQT())) return Promise.reject(new Error('Tài khoản đang đăng nhập không phải người giữ bút hội đồng.'));
+    var d = window.duLieuTuDanhGia(), nam = d.namHoc;
+    var lay = window.MAY_CHU
+      ? window.MAY_CHU.from('khct_van_de').select('*').eq('nam_hoc', nam).order('so_tt')
+          .then(function (r) { return r.error ? [] : (r.data || []); }, function () { return []; })
+      : Promise.resolve([]);
+    var soLieu = window.soLieu3NamDong ? window.soLieu3NamDong(nam).catch(function () { return null; }) : Promise.resolve(null);
+    return Promise.all([lay, soLieu, taiPhu(nam)]).then(function (kq) {
+      var o = lapDong(d, kq[0] || [], PHU.kh).map(function (r) {
+        return { muc: r[0], cho: r[1], o: r[2], noiDung: r[3], url: r[4], khoa: r[5],
+          trangThai: !co(r[3]) ? 'trong' : r[5] ? trangThai(r[5], r[3]) : 'chua' };
+      });
+      var cham = (d.tieuChi || []).map(function (t) {
+        return { tc: t.code, batBuoc: !!t.bb, ketQua: t.self >= 2 ? 'Đạt Mức 2' : t.self >= 1 ? 'Đạt Mức 1' : t.daCham ? 'Không đạt Mức 1' : 'Chưa chấm' };
+      });
+      var hs = dsHoSo(), theoMa = {};
+      hs.forEach(function (h) { if (h && h.ma && !theoMa[h.ma]) theoMa[h.ma] = h; });
+      var mcds = window.__eduqa ? window.__eduqa.lapDanhSach(hs).dong : [];
+      return {
+        namHoc: nam, truong: (window.CAU_HINH || {}).TEN_TRUONG || '', o: o, cham: cham, canhBao: canhBaoCham(d),
+        minhChung: mcds.map(function (x) { return { ma: x.ma, ten: x.ten, tc: x.tc, muc: x.muc, link: (theoMa[x.ma] || {}).link || '', ghiChu: x.ghiChu }; }),
+        soLieu: kq[1] && kq[1].dong ? { namHoc: kq[1].ds, dong: kq[1].dong } : null
+      };
+    });
+  }
+  function danhDauDaChep(dsKhoa) {
+    if (!laQT() || !window.MAY_CHU || !window.duLieuTuDanhGia) return Promise.reject(new Error('Chỉ Ban giám hiệu đánh dấu được.'));
+    var nam = namDL();
+    return taiPhu(nam).then(function () {
+      var nd = {};
+      lapDong(window.duLieuTuDanhGia(), [], PHU.kh).forEach(function (r) { if (r[5]) nd[r[5]] = r[3]; });
+      var xong = [], bo = [];
+      return (dsKhoa || []).reduce(function (p, k) {
+        return p.then(function () {
+          if (!co(nd[k])) { bo.push(k + ' (ô trống hoặc khoá lạ)'); return; }
+          var gt = homNay() + '|' + bam(nd[k]);
+          return ghiDong(nam, 'eduqa.' + k, gt).then(function () { PHU.dau[k] = gt; xong.push(k); },
+            function (e) { bo.push(k + ' (' + (e.message || e) + ')'); });
+        });
+      }, Promise.resolve()).then(function () { trangTri(); ve(); return { daDanhDau: xong, boQua: bo }; });
+    });
+  }
+  window.TCQG_EDUQA.choTroLy = choTroLy;
+  window.TCQG_EDUQA.danhDauDaChep = danhDauDaChep;
+
   // ══════════ KHỐI "NỘP LÊN EduQA" ══════════
   function demChep(ds) {   // ds: [[khoa, noiDung]] → {co, dong, lech}
     var r = { co: 0, dong: 0, lech: 0 };
@@ -313,10 +380,10 @@
       if (!window.laMinhChungTDG(h) || !/^MC\.\d\.\d\.\d{2}$/.test(h.ma || '') || daCo[h.ma]) return;
       daCo[h.ma] = 1; ds.push(h);
     });
-    var r = { tong: ds.length, link: 0, viTri: 0, thieu: [], chuaXong: 0 };
+    var r = { tong: ds.length, link: 0, viTri: 0, dsViTri: [], thieu: [], chuaXong: 0 };
     ds.forEach(function (h) {
       var dd = co(banGhi(h.ma).dinh_dang);
-      if (h.link) r.link++; else if (dd) r.viTri++; else r.thieu.push(h.ma);
+      if (h.link) r.link++; else if (dd) { r.viTri++; r.dsViTri.push(h.ma); } else r.thieu.push(h.ma);
       if (h.tt !== 'co') r.chuaXong++;
     });
     return r;
@@ -352,6 +419,9 @@
       var r = (d.dgtc || {})[s] || {};
       if (O_DGTC.every(function (o) { return co(r[o[0]]); })) dg++;
     });
+    // Chấm mà chưa có căn cứ (25/11/2026): Hội đồng đã chấm nhưng chưa có mô tả hiện trạng; chấm Mức 2 mà
+    // chưa gắn minh chứng Mức 2 (chỉ xét khi kho đã có bảng minh_chung, sql/93). EduQA cần cả hai.
+    var cb = canhBaoCham(d);
     var tc = (d.tieuChi || []).length || 15;
     var khCo = O_KH.filter(function (o) { return o[0] !== '4.7' && co(PHU.kh[o[1]]); }).length;
     // ── BẢNG NỘP LÊN EduQA (20/11/2026, thầy Chung: "EduQA mờ nhạt, khó thấy") ──
@@ -371,10 +441,14 @@
         nut: [['Soạn', 'di:qt:sl3']] },
       { muc: '4.1', ten: '4.1–4.2 Bối cảnh, quá trình tự đánh giá', soan: demBCNhieu(['4.1', '4.2']),
         chep: gopChep(['4.1', '4.2']), nut: [['Soạn', 'di:bc']] },
-      { muc: '4.3', ten: '4.3 Minh chứng', soan: mc.tong + ' mã' + (mc.thieu.length ? ' · ⚠ ' + mc.thieu.length + ' chưa có link, nơi lưu' : ''),
-        chep: 'Nhập từ Excel', nut: [['Xuất Excel', 'lam:xuatmc'], ['Kiểm link', 'mo:td']], thieu: mc.thieu.length > 0 },
+      { muc: '4.3', ten: '4.3 Minh chứng', soan: mc.tong + ' mã' + (mc.thieu.length ? ' · ⚠ ' + mc.thieu.length + ' chưa có link, nơi lưu' : '') +
+          (mc.viTri ? ' · ⚠ ' + mc.viTri + ' chỉ có vị trí lưu trữ (EduQA không tính)' : ''),
+        chep: 'Nhập Excel, rồi gắn link từng hộp', nut: [['Xuất Excel', 'lam:xuatmc'], ['Kiểm link', 'mo:td']], thieu: mc.thieu.length + mc.viTri > 0 },
       { muc: '4.4', ten: '4.4 Đánh giá từng tiêu chí, từng tiêu chuẩn',
-        soan: moTaCo + '/' + tc + ' tiêu chí có mô tả · chấm ' + cham + '/' + tc + ' · chung ' + dg + '/4',
+        soan: moTaCo + '/' + tc + ' tiêu chí có mô tả · chấm ' + cham + '/' + tc + ' · chung ' + dg + '/4' +
+          (cb.chuaMoTa.length ? ' · ⚠ ' + cb.chuaMoTa.length + ' tiêu chí chấm mà chưa có mô tả' : '') +
+          (cb.m2ChuaMC.length ? ' · ⚠ ' + cb.m2ChuaMC.length + ' tiêu chí Mức 2 chưa có minh chứng Mức 2' : ''),
+        thieu: cb.chuaMoTa.length + cb.m2ChuaMC.length > 0,
         chep: gopChep(['4.4']), nut: [['Soạn tiêu chí', 'di:tc'], ['Đánh giá chung', 'di:dg']] },
       { muc: '4.5', ten: '4.5 Kết luận chung', soan: demBC('4.5'), chep: gopChep(['4.5']), nut: [['Soạn', 'di:bc']] },
       { muc: '4.6', ten: '4.6 Kế hoạch cải tiến', soan: '', chep: '', nut: [['Soạn', 'di:qt:kh']] }
@@ -407,7 +481,11 @@
     var tdHtml = '<p class="eduqa-giai">Đoàn thẩm định mở minh chứng bằng link trên EduQA. <b>Link không mở được = coi như thiếu minh chứng.</b></p>' +
       '<ul class="eduqa-ds">' +
       '<li><b>' + mc.link + '/' + mc.tong + '</b> minh chứng có link Drive</li>' +
-      '<li><b>' + mc.viTri + '</b> không số hoá nhưng đã ghi vị trí lưu trữ (đúng Phụ lục IV mục II.3c)</li>' +
+      '<li' + (mc.viTri ? ' class="thieu"' : '') + '><b>' + mc.viTri + '</b> không số hoá nhưng đã ghi vị trí lưu trữ (đúng Phụ lục IV mục II.3c)' +
+      (mc.viTri ? ' — <b>EduQA không tính là có minh chứng</b> (hộp không có tệp, không có link): chụp hoặc quét đưa vào thư mục Drive của hồ sơ' +
+        (mc.dsViTri.length ? ': ' + mc.dsViTri.slice(0, 40).join(', ') + (mc.dsViTri.length > 40 ? '…' : '') : '') : '') + '</li>' +
+      '<li>Nhập Excel lên EduQA chỉ tạo <b>hộp rỗng</b> (mã, tên; link nằm ở Ghi chú). EduQA chỉ tính là có minh chứng khi từng hộp có tệp hoặc liên kết: ' +
+      'trên EduQA bấm Thao tác → Sửa → Chèn liên kết, hoặc giao Trợ lý Quản trị trường học “chèn liên kết minh chứng EduQA”.</li>' +
       '<li' + (mc.thieu.length ? ' class="thieu"' : '') + '><b>' + mc.thieu.length + '</b> thiếu cả link lẫn vị trí lưu trữ' +
       (mc.thieu.length ? ': ' + mc.thieu.slice(0, 40).join(', ') + (mc.thieu.length > 40 ? '…' : '') +
         ' — sửa hồ sơ (bút chì ✏️) → ô Link Drive hoặc ô Vị trí lưu trữ' : '') + '</li>' +
@@ -439,6 +517,11 @@
           '<a href="' + MUC[r.muc].url + '" target="_blank" rel="noopener" style="font-size:13px">Mở EduQA ↗</a></td></tr>';
       }).join('') + '</tbody></table></div>' +
       (PHU.loi ? '<div class="hs-loi hien" style="margin:8px 0">Chưa đọc được phần lưu phụ (ô mục 2, dấu đã chép) — tải lại trang.</div>' : '') +
+      (cb.chuaMoTa.length || cb.m2ChuaMC.length ? '<div class="eduqa-canh-bao" style="margin:8px 0;padding:8px 12px;border:1px solid #f0b4ae;border-radius:8px;color:#8a1c12;font-size:13.5px">' +
+        (cb.chuaMoTa.length ? '<div>⚠ <b>Đã chấm nhưng chưa có mô tả hiện trạng:</b> ' + cb.chuaMoTa.join(', ') + '. Hội đồng viết mô tả theo từng ý của Mức 1, Mức 2 trước khi chép sang EduQA; ' +
+          'mức chấm phải có căn cứ, không chỉ dựa vào việc đã có hồ sơ.</div>' : '') +
+        (cb.m2ChuaMC.length ? '<div>⚠ <b>Chấm Mức 2 nhưng chưa gắn minh chứng Mức 2:</b> ' + cb.m2ChuaMC.join(', ') + '. Gắn ở ô sửa hồ sơ → <i>Minh chứng cụ thể trong hồ sơ này</i>, chọn Mức 2.</div>' : '') +
+        '</div>' : '') +
       sub('kh', '📝 Kế hoạch tự đánh giá — EduQA 2.1, 2.4, 2.5, 2.6, 2.7 và 4.7 (' + khCo + ' ô đã ghi)', khHtml) +
       sub('td', '🔎 Chuẩn bị cho đoàn thẩm định — link minh chứng (' + (mc.tong - mc.thieu.length) + '/' + mc.tong + ' mở được hoặc có nơi lưu)', tdHtml) +
       '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
@@ -486,17 +569,17 @@
   function lapDong(d, vanDe, kh) {
     var bc = d.bc || {}, ds = [];
     kh = kh || {};
-    function them(muc, cho, o, nd, url) { ds.push([muc, cho, o, nd || '', url || (MUC[muc] || MUC[muc.slice(0, 3)] || MUC['2']).url]); }
-    O_KH.filter(function (o) { return o[0] !== '4.7'; }).forEach(function (o) { them(o[0], '', o[2], kh[o[1]], o[4]); });
+    function them(muc, cho, o, nd, url, khoa) { ds.push([muc, cho, o, nd || '', url || (MUC[muc] || MUC[muc.slice(0, 3)] || MUC['2']).url, khoa || null]); }
+    O_KH.filter(function (o) { return o[0] !== '4.7'; }).forEach(function (o) { them(o[0], '', o[2], kh[o[1]], o[4], 'kh.' + o[1]); });
     (d.tieuChi || []).forEach(function (t) {
       var nl = kh['25_nl_' + t.code], td = kh['25_td_' + t.code];
       if (co(nl) || co(td)) {
-        them('2.5', 'Tiêu chí ' + t.code, 'Các nguồn lực cần huy động/cung cấp', nl, GOC2 + 'resource-plan');
-        them('2.5', 'Tiêu chí ' + t.code, 'Thời điểm huy động', td, GOC2 + 'resource-plan');
+        them('2.5', 'Tiêu chí ' + t.code, 'Các nguồn lực cần huy động/cung cấp', nl, GOC2 + 'resource-plan', 'kh.25_nl_' + t.code);
+        them('2.5', 'Tiêu chí ' + t.code, 'Thời điểm huy động', td, GOC2 + 'resource-plan', 'kh.25_td_' + t.code);
       }
     });
-    O_BC.filter(function (o) { return o[0] === '4.1'; }).forEach(function (o) { them('4.1', '', o[2], bc[o[1]]); });
-    O_BC.filter(function (o) { return o[0] === '4.2'; }).forEach(function (o) { them('4.2', '', o[2], bc[o[1]]); });
+    O_BC.filter(function (o) { return o[0] === '4.1'; }).forEach(function (o) { them('4.1', '', o[2], bc[o[1]], null, 'bc.' + o[1]); });
+    O_BC.filter(function (o) { return o[0] === '4.2'; }).forEach(function (o) { them('4.2', '', o[2], bc[o[1]], null, 'bc.' + o[1]); });
     var theoStd = {};
     (d.tieuChi || []).forEach(function (t) { (theoStd[t.std] = theoStd[t.std] || []).push(t); });
     Object.keys(theoStd).sort().forEach(function (s) {
@@ -506,20 +589,20 @@
         [1, 2].forEach(function (m) {
           them('4.4', 'Tiêu chí ' + t.code + ' — ' + t.name + (t.bb ? ' (bắt buộc)' : ''),
             'Mức ' + m + ' — Mô tả hiện trạng · ' + kq, moTa(d, t.code, m),
-            MUC['4.4'].url + '/' + t.code + '?view=muc-' + m);
+            MUC['4.4'].url + '/' + t.code + '?view=muc-' + m, '44.' + t.code + '.' + m);
         });
       });
       var r = (d.dgtc || {})[s] || {};
-      O_DGTC.forEach(function (o) { them('4.4', 'Tiêu chuẩn ' + s + ' — Đánh giá chung', o[1], r[o[0]]); });
+      O_DGTC.forEach(function (o) { them('4.4', 'Tiêu chuẩn ' + s + ' — Đánh giá chung', o[1], r[o[0]], null, 'dg.' + s + '.' + o[0]); });
     });
-    O_BC.filter(function (o) { return o[0] === '4.5'; }).forEach(function (o) { them('4.5', '', o[2], bc[o[1]]); });
+    O_BC.filter(function (o) { return o[0] === '4.5'; }).forEach(function (o) { them('4.5', '', o[2], bc[o[1]], null, 'bc.' + o[1]); });
     (vanDe || []).forEach(function (v, i) {
       var cho = 'Vấn đề ' + (i + 1) + ' — Tiêu chuẩn ' + (v.tieu_chuan || '?') + (v.tieu_chi_ma ? ', tiêu chí ' + v.tieu_chi_ma : '');
       them('4.6', cho, 'Đánh giá hiện trạng', v.hien_trang);
       them('4.6', cho, 'Điểm hạn chế', v.han_che);
       them('4.6', cho, 'Nguyên nhân của hạn chế', v.nguyen_nhan);
     });
-    them('4.7', '', 'Danh mục viết tắt (mỗi dòng: viết tắt = đầy đủ)', kh['47_viet_tat']);
+    them('4.7', '', 'Danh mục viết tắt (mỗi dòng: viết tắt = đầy đủ)', kh['47_viet_tat'], null, 'kh.47_viet_tat');
     return ds;
   }
 

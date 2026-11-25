@@ -17,6 +17,9 @@
 //
 // Mẫu KHÔNG có cột đường link, nên link Drive đặt trong cột Ghi chú. Muốn
 // link bấm được ngay trên EduQA thì dùng nút "Chèn liên kết" ở từng dòng.
+// 🔴 Thử thật 25/11/2026: hộp nhập từ Excel là hộp RỖNG ("chưa có tệp") — EduQA KHÔNG tính là có
+//    minh chứng, trích dẫn bị tô "thiếu tệp", báo cáo 6.2 để trống cột đường dẫn. Hộp chỉ ghi vị trí
+//    lưu trữ (bản giấy) cũng không được tính. Nhập xong phải gắn link (hoặc tệp) vào từng hộp.
 //
 // Một hồ sơ dùng cho nhiều tiêu chí (Phụ lục I cho phép) vẫn chỉ ra MỘT dòng,
 // giữ mã gốc. Trên EduQA, ở màn chấm tiêu chí khác, chọn "Tiêu chuẩn: Tất cả"
@@ -145,6 +148,12 @@
     window.notify('✅ Đã tạo ' + ten + ' — ' + ds.dong.length + ' minh chứng' +
       (thieuLink ? ' (' + thieuLink + ' chưa có link lẫn vị trí lưu trữ)' : '') +
       '. Trên EduQA: mục 4.3 Minh chứng → Nhập từ Excel. ' +
+      'Nhập xong các hộp còn RỖNG: EduQA chỉ tính là có minh chứng khi từng hộp có liên kết hoặc tệp — bấm Thao tác → Sửa → Chèn liên kết, ' +
+      'hoặc giao Trợ lý Quản trị trường học “chèn liên kết minh chứng EduQA”. ' +
+      (function () {
+        var n = ds.dong.filter(function (d) { return /Vị trí lưu trữ:/.test(d.ghiChu); }).length;
+        return n ? n + ' hồ sơ chỉ có vị trí lưu trữ: EduQA không tính, nên chụp hoặc quét đưa lên Drive. ' : '';
+      })() +
       'Người thẩm định chỉ mở được link khi thư mục minh chứng trên Drive đã chia sẻ cho họ.' +
       (ds.boQua.length ? ' Bỏ qua ' + ds.boQua.length + ' mã sai dạng MC.a.b.cc: ' + ds.boQua.join(', ') + '.' : '') +
       (ds.ngoai.length ? ' Không đưa ' + ds.ngoai.length + ' hồ sơ Đảng, Đoàn hoặc hồ sơ Ban giám hiệu chọn không dùng làm minh chứng.' : '') +
