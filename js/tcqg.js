@@ -716,6 +716,7 @@
 
     // Thực trạng của mức
     var dsNH = NOI_HAM[c.ma + '|' + muc] || [];
+    html += canhBaoMoTa(c, muc, dat, dsNH);
     var viet = dsNH.filter(function (n) { var h = HT_NH[n.id]; return h && h.hien_trang && h.hien_trang.trim(); }).length;
     // "Mô tả hiện trạng" = đúng tên ô của EduQA (4.4 › tiêu chí › Mức n). Nút
     // Chép ghép các đoạn đã viết theo nội hàm + mã minh chứng đã gắn thành
@@ -761,9 +762,10 @@
       var xong = h.hien_trang && h.hien_trang.trim();
       return '<div class="nh-o' + (xong ? ' xong' : '') + '" data-nh-o="' + n.id + '">' +
         '<div class="nh-so">Nội hàm ' + (i + 1) + '/' + dsNH.length +
+        (muc === 2 ? nutKhung() : '') +
         '<span class="tdg-luu" id="luu-nh-' + n.id + '">✓ đã lưu</span></div>' +
         '<div class="nh-vb">' + thoat(n.noi_dung) + '</div>' +
-        '<textarea placeholder="Nhà trường đã làm gì cho đúng yêu cầu này? Ghi số liệu cụ thể."' +
+        '<textarea' + (muc === 2 ? ' style="min-height:110px"' : '') + ' placeholder="' + (muc === 2 ? GOI_Y_M2 : 'Nhà trường đã làm gì cho đúng yêu cầu này? Ghi số liệu cụ thể, mã minh chứng.') + '"' +
         ' onblur="tcqgLuuNoiHam(' + n.id + ', this.value)">' + thoat(h.hien_trang || '') + '</textarea>' +
         (mcTC.length
           ? '<div class="nh-mcs">Minh chứng cho ý này: ' + mcTC.map(function (mc) {
@@ -776,11 +778,40 @@
     '<div style="margin-top:10px"><button class="nut-vien nho" onclick="tcqgSua(false)">✔ Xong — thu gọn</button></div>';
   }
 
+  // Ô Mức 2 viết theo khung 4 dòng (tập huấn TT57 của Sở GD&ĐT Nghệ An, 11/2026):
+  // Vấn đề phát hiện → Phân tích nguyên nhân → Hành động điều chỉnh → Kết quả đo lường.
+  var KHUNG_M2 = ['Vấn đề phát hiện: ', 'Phân tích nguyên nhân: ', 'Hành động điều chỉnh: ', 'Kết quả đo lường: '].join(String.fromCharCode(10));
+  var GOI_Y_M2 = 'Viết 4 dòng: Vấn đề phát hiện (số liệu trước, mã MC) → Phân tích nguyên nhân → Hành động điều chỉnh (ai, làm gì, từ ngày nào) → Kết quả đo lường (số liệu sau, mã MC). Chưa có kết quả thì chưa đạt Mức 2.';
+  function nutKhung() {
+    return ' <button type="button" class="nut-vien nho" style="margin-left:8px" title="Điền sẵn 4 nhãn của ô Mức 2 vào ô đang trống" onclick="tcqgChenKhung(this)">＋ Khung 4 dòng</button>';
+  }
+  window.tcqgChenKhung = function (nut) {
+    var o = nut.closest('.nh-o'), t = o && o.querySelector('textarea');
+    if (!t) return;
+    if (t.value.trim()) { notify('Ô đã có nội dung — khung 4 dòng chỉ chèn vào ô trống.'); return; }
+    t.value = KHUNG_M2; t.focus(); t.setSelectionRange(18, 18);
+  };
+  // Cảnh báo nhẹ, không chặn chấm: Mức 2 chấm Đạt mà mô tả trống/không có số liệu; còn chỗ trống của mẫu.
+  function canhBaoMoTa(c, muc, dat, dsNH) {
+    if (muc === 2 && !c.datM1) return '';
+    var chu = dsNH.length
+      ? dsNH.map(function (n) { return (HT_NH[n.id] && HT_NH[n.id].hien_trang) || ''; }).join(' ')
+      : ((muc === 1 ? c.htM1 : c.htM2) || '');
+    var loi = [];
+    if (/…|\.{4,}|\(\.\.\)|\[CẦN/.test(chu)) loi.push('Mô tả còn chỗ trống của mẫu ("……", "(..)", "[CẦN …]") — điền số liệu thật hoặc xóa trước khi nộp.');
+    if (muc === 2 && dat) {
+      if (!chu.trim()) loi.push('Đang chấm <b>Mức 2 Đạt</b> nhưng chưa có mô tả. Mức 2 phải có minh chứng kết quả cải tiến (khoản 2 Điều 5).');
+      else if (!/\d/.test(chu)) loi.push('Đang chấm <b>Mức 2 Đạt</b> nhưng mô tả chưa có số liệu. Ghi số "trước" và "sau" cùng một thước đo (vd: 12/35 → 31/35 em đọc trơn).');
+      else if (!/kết quả|sau điều chỉnh|→|tăng|giảm|còn \d/i.test(chu)) loi.push('Mô tả Mức 2 chưa thấy dòng <b>Kết quả đo lường</b> (số liệu sau điều chỉnh). Có kế hoạch, có làm mà chưa có kết quả thì chưa đạt Mức 2.');
+    }
+    return loi.length ? '<div class="hs-loi hien" style="margin:8px 0">⚠ ' + loi.join('<br>⚠ ') + '</div>' : '';
+  }
+
   function oHienTrangVanXuoi(c, muc) {
     var vx = muc === 1 ? c.htM1 : c.htM2;
-    return '<div class="nh-o"><div class="nh-so">Mô tả hiện trạng Mức ' + muc +
+    return '<div class="nh-o"><div class="nh-so">Mô tả hiện trạng Mức ' + muc + (muc === 2 ? nutKhung() : '') +
       '<span class="tdg-luu" id="luu-vx-' + c.ma + '-' + muc + '">✓ đã lưu</span></div>' +
-      '<textarea style="min-height:120px" placeholder="Mô tả hiện trạng, viện dẫn mã minh chứng trong ngoặc tròn — ví dụ: … (MC.1.1.01, MC.1.1.02)."' +
+      '<textarea style="min-height:120px" placeholder="' + (muc === 2 ? GOI_Y_M2 : 'Mô tả hiện trạng, viện dẫn mã minh chứng trong ngoặc tròn — ví dụ: … (MC.1.1.01, MC.1.1.02).') + '"' +
       ' onblur="tcqgLuuVanXuoi(\'' + c.ma + '\',' + muc + ', this.value)">' + thoat(vx || '') + '</textarea></div>' +
       '<div style="margin-top:10px"><button class="nut-vien nho" onclick="tcqgSua(false)">✔ Xong — thu gọn</button></div>';
   }

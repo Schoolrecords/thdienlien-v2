@@ -21,7 +21,8 @@
   // cần tìm trong hồ sơ, không phải quy định — trường gắn văn bản thật đã có.
   var GOI_Y = {
     "1.1": [
-      "Biên bản rà soát, điều chỉnh mục tiêu, kế hoạch theo kết quả thực hiện và dữ liệu"
+      "Biên bản rà soát, điều chỉnh mục tiêu, kế hoạch theo kết quả thực hiện và dữ liệu",
+      "Báo cáo sơ kết học kỳ I đối chiếu chỉ tiêu, kế hoạch điều chỉnh có lấy ý kiến đội ngũ, cha mẹ học sinh"
     ],
     "1.2": [
       "Biên bản rà soát, điều chỉnh phân công khi thay đổi nhân sự (xử lý chồng chéo, bỏ sót, quá tải)"
@@ -32,7 +33,8 @@
     ],
     "1.4": [
       "Hồ sơ theo dõi thực hiện kế hoạch cải tiến (tối thiểu 02 lần/năm học)",
-      "Minh chứng kết quả cải tiến (chỉ số trước – sau)"
+      "Minh chứng kết quả cải tiến (chỉ số trước – sau)",
+      "Báo cáo rà soát kế hoạch cải tiến cuối học kỳ I, cuối năm (số việc hoàn thành / kế hoạch, việc chuyển năm sau)"
     ],
     "2.1": [
       "Hồ sơ tự đánh giá, điều chỉnh hoạt động quản lý dựa trên dữ liệu, kết quả kiểm tra nội bộ"
@@ -44,10 +46,12 @@
       "Hồ sơ rà soát, điều chỉnh phân công hoặc đề xuất bổ sung nhân sự hỗ trợ"
     ],
     "3.1": [
-      "Minh chứng điều chỉnh kế hoạch giáo dục theo tiến độ, chuyên cần, kết quả học tập"
+      "Minh chứng điều chỉnh kế hoạch giáo dục theo tiến độ, chuyên cần, kết quả học tập",
+      "Bản điều chỉnh kế hoạch giáo dục, kế hoạch dạy bù và số lớp kịp tiến độ sau điều chỉnh"
     ],
     "3.2": [
-      "Minh chứng dùng kết quả đánh giá học sinh để điều chỉnh cách dạy và tác động đến học sinh"
+      "Minh chứng dùng kết quả đánh giá học sinh để điều chỉnh cách dạy và tác động đến học sinh",
+      "Sổ của tổ ghi nội dung sinh hoạt chuyên môn, dự giờ dẫn tới đổi cách dạy (không lập sổ dự giờ riêng)"
     ],
     "3.3": [
       "Minh chứng điều chỉnh hoạt động giáo dục theo mức độ tham gia, phản hồi của học sinh"
@@ -62,10 +66,12 @@
       "Minh chứng cải thiện cơ sở vật chất, thiết bị dựa trên dữ liệu tình trạng"
     ],
     "4.2": [
-      "Phân tích sự cố, khảo sát và biện pháp phòng ngừa tái diễn"
+      "Phân tích sự cố, khảo sát và biện pháp phòng ngừa tái diễn",
+      "Phiếu khảo sát học sinh ngắn, có hình ảnh, không ghi tên; số liệu trước – sau khi khắc phục"
     ],
     "4.3": [
-      "Minh chứng phản hồi hai chiều với cha mẹ học sinh và tác động của nguồn lực huy động"
+      "Minh chứng phản hồi hai chiều với cha mẹ học sinh và tác động của nguồn lực huy động",
+      "Nội dung chính trao đổi trên nhóm trực tuyến với cha mẹ học sinh và kết quả xử lý phản hồi"
     ]
   };
 
