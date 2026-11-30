@@ -1,0 +1,131 @@
+/* ════════════════════════════════════════════════════════════════════
+   TÔNG MÀU EduQA cho màn "Tự đánh giá và trường chuẩn quốc gia" (#mh-chuanqg)
+   Thầy Chung 30/11/2026: "thiết kế cho giao diện này cùng màu với tông giao diện
+   của phần mềm Edu QA". Màu ĐO trên bdclgd.vn (biến CSS chủ đề sáng của trang):
+     nền #f3f3f1 · thẻ #fff · chữ #333 / #444 · viền #d0d0d0 · ô nhập #dedede
+     CAM SAN HÔ #e66843 (primary) · nền nhấn đào #fdece4 + chữ #a8431f · nút bo 8px
+   CHỈ áp trong #mh-chuanqg — các màn khác của app giữ bảng navy tiểu học.
+   Chép từ app mầm non (MẦM NON/web/css-them/tong-eduqa.css) — sửa một bên thì sửa cả hai.
+   Tương phản: chữ nhỏ dùng #a8431f (6,4:1 trên trắng), KHÔNG dùng #e66843 làm chữ
+   nhỏ (3,2:1). Nút đặc cam dùng chữ tối #2a0f08 như EduQA, không dùng chữ trắng.
+   Màu trạng thái (--ok, --canh, --thieu) giữ nguyên: đó là nghĩa, không phải tông.
+   ════════════════════════════════════════════════════════════════════ */
+
+#mh-chuanqg {
+  --eq-cam: #e66843;       /* primary EduQA */
+  --eq-cam-dam: #a8431f;   /* chữ trên nền đào, liên kết */
+  --eq-cam-chu: #2a0f08;   /* chữ trên nền cam đặc */
+  --eq-dao: #fdece4;       /* secondary / accent EduQA */
+  --eq-dao-vien: #f4cdbb;
+  --eq-nen: #f3f3f1;
+  --eq-o: #f7f7f5;
+
+  --dam: #333333;
+  --dam-2: #a8431f;
+  --chinh: #a8431f;
+  --cam: #e66843;
+  --dao: #fdece4;
+  --mint: #fdece4;
+  --vang-sam: #a8431f;
+  --kem: #f3f3f1;
+  --chu: #333333;
+  --chu-mo: #4a4a4a;
+  --chu-nhat: #6b6b6b;
+  --vien: #e2e2df;
+  --vien-dam: #d0d0d0;
+  --ke: #ececea;
+  --o-con: #f7f7f5;
+  --vang-nen: #fdece4;
+  --bong: 0 1px 2px rgba(51, 51, 51, .05), 0 6px 18px rgba(51, 51, 51, .06);
+}
+/* Nền trang xám ấm của EduQA khi đang mở màn này */
+body:has(#mh-chuanqg.hien) { background: #f3f3f1; }
+
+/* Đầu trang */
+#mh-chuanqg .dau-muc h2 { color: #333; }
+#mh-chuanqg .dau-muc .nhan-nho { color: var(--eq-cam-dam); }
+
+/* Hàng thẻ Tự đánh giá · Kế hoạch cải tiến · Nộp lên EduQA */
+#mh-chuanqg .lh-the { border-bottom-color: #d0d0d0; }
+#mh-chuanqg .lh-the button.on { color: var(--eq-cam-dam); border-bottom-color: var(--eq-cam); }
+#mh-chuanqg .lh-the button:hover { color: #333; }
+
+/* Huy hiệu mục tiêu + nút viền */
+#mh-chuanqg .kd-muctieu {
+  background: var(--eq-dao); border-color: var(--eq-dao-vien); color: var(--eq-cam-dam); border-radius: 8px;
+}
+#mh-chuanqg .nut-vien,
+#mh-chuanqg .kd-nut button,
+#mh-chuanqg .kd-tong .kd-nut button {
+  color: #333; background: #fff; border: 1px solid #d0d0d0; border-radius: 8px;
+}
+#mh-chuanqg .nut-vien:hover,
+#mh-chuanqg .kd-nut button:hover,
+#mh-chuanqg .kd-tong .kd-nut button:hover {
+  border-color: var(--eq-cam); color: var(--eq-cam-dam); background: var(--eq-dao);
+}
+
+/* Thẻ, khối gập */
+#mh-chuanqg .sub { border-color: var(--vien); border-radius: 10px; }
+#mh-chuanqg .sub-head { background: var(--eq-o); }
+#mh-chuanqg .sub-head:hover { background: var(--eq-dao); }
+#mh-chuanqg .sub-head b { color: #333; }
+#mh-chuanqg .sub-cnt { background: var(--eq-dao); color: var(--eq-cam-dam); border-radius: 6px; }
+#mh-chuanqg .sub-word { background: var(--eq-dao); border-color: var(--eq-dao-vien); color: var(--eq-cam-dam); border-radius: 8px; }
+#mh-chuanqg .sub-word:hover { background: #fbdccd; border-color: var(--eq-cam); }
+#mh-chuanqg .kd-trai,
+#mh-chuanqg .kd-phai { border-color: var(--vien); border-radius: 10px; }
+
+/* Ô giải thích + chú thích pháp lý */
+#mh-chuanqg .kd-vi {
+  background: #fdf5f1; border-color: var(--eq-dao-vien); border-left-color: var(--eq-cam); color: #5a2a18;
+}
+#mh-chuanqg .chu-thich-phap-ly {
+  background: #fff; border-color: #e2e2df; color: #4a4a4a;
+}
+
+/* Thanh công cụ năm học, nút xuất báo cáo (cam đặc, chữ tối như nút chính EduQA) */
+#mh-chuanqg .kd-thanh select { border-color: #d0d0d0; }
+#mh-chuanqg .kd-thanh .nut-xuat-bc { background: var(--eq-cam); color: var(--eq-cam-chu); border-radius: 8px; }
+#mh-chuanqg .kd-thanh .nut-xuat-bc:hover { background: #d95b37; }
+
+/* Khối "Nộp lên EduQA": nhãn mục, nút Chép */
+#mh-chuanqg .nhan-eduqa { background: var(--eq-dao); color: var(--eq-cam-dam); }
+#mh-chuanqg .nut-chep-eduqa { color: var(--eq-cam-dam); border-color: var(--eq-cam); }
+#mh-chuanqg .nut-chep-eduqa:hover { background: var(--eq-dao); }
+#mh-chuanqg .eduqa-ma { color: var(--eq-cam-dam); }
+#mh-chuanqg a { color: var(--eq-cam-dam); }
+
+/* Ô nhập */
+#mh-chuanqg textarea, #mh-chuanqg input[type="text"], #mh-chuanqg select { border-color: #d0d0d0; }
+#mh-chuanqg textarea:focus, #mh-chuanqg input:focus, #mh-chuanqg select:focus {
+  outline: 2px solid rgba(230, 104, 67, .35); outline-offset: 1px; border-color: var(--eq-cam);
+}
+
+/* Khung "Nộp lên EduQA" (js/tcqg-eduqa.js dựng bằng style nội tuyến — cần !important) */
+#mh-chuanqg .eduqa-nop {
+  border: 1px solid #e2e2df !important; border-top: 4px solid var(--eq-cam) !important;
+  border-radius: 10px !important; box-shadow: var(--bong);
+}
+#mh-chuanqg .bang-quan-tri { border-radius: 8px; }
+#mh-chuanqg .bang-quan-tri th { background: var(--eq-o); color: #4a4a4a; }
+#mh-chuanqg .bang-quan-tri tbody tr:hover td { background: #fdf8f5; }
+
+/* Ô số liệu đầu trang: bỏ nền xanh ngọc chấm bi → thẻ trắng như EduQA, số màu cam đậm */
+#mh-chuanqg .the-kd {
+  background: #fff; color: #333; border: 1px solid #e2e2df; border-top: 3px solid var(--eq-cam); border-radius: 10px;
+}
+#mh-chuanqg .the-kd::before { display: none; }
+#mh-chuanqg .the-kd b { color: var(--eq-cam-dam); }
+#mh-chuanqg .the-kd span { color: #4a4a4a; }
+#mh-chuanqg .the-kd.xanh b { color: var(--ok); }
+#mh-chuanqg .the-kd.vang b { color: var(--eq-cam-dam); }
+#mh-chuanqg .the-kd.la .vong i { background: var(--eq-dao); color: var(--eq-cam-dam); }
+
+/* Danh sách tiêu chí */
+#mh-chuanqg .tc-hang .tc-ma { background: var(--eq-dao); color: var(--eq-cam-dam); }
+#mh-chuanqg .tc-hang:hover { background: #fdf8f5; }
+#mh-chuanqg .tc-hang.chon { border-color: var(--eq-cam); background: #fdf5f1; box-shadow: inset 3px 0 0 var(--eq-cam); }
+#mh-chuanqg .ct-dau .tc-ma { background: var(--eq-cam); color: var(--eq-cam-chu); }
+#mh-chuanqg .crit-nh { background: var(--eq-o); color: #4a4a4a; border-color: #e2e2df; }
+#mh-chuanqg .crit-nh.xong { background: var(--ok-nen); color: var(--ok); border-color: #bfe8cd; }
