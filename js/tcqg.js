@@ -173,11 +173,15 @@
     });
   }
   function baoKhongLuu(viec, e) {
+    // 30/11/2026: báo cho js/tcqg-trang-thai-luu.js đổi dòng dưới ô thành "Chưa lưu được"
+    try { document.dispatchEvent(new CustomEvent('tcqg-loi-luu', { detail: viec })); } catch (x) {}
     window.notify('Không lưu được ' + viec + ': ' + ((e && e.message) || e) +
       ' Nội dung vừa gõ vẫn còn trong ô — chưa được ghi.');
   }
 
   function nhayDaLuu(id) {
+    // 30/11/2026: báo cho js/tcqg-trang-thai-luu.js ghi "✓ Đã lưu lúc HH:MM" dưới đúng ô vừa lưu
+    try { document.dispatchEvent(new CustomEvent('tcqg-da-luu', { detail: id })); } catch (x) {}
     var o = document.getElementById(id);
     if (!o) return;
     o.style.opacity = 1;
@@ -1059,6 +1063,7 @@
     goc.innerHTML = '<div class="sub open" style="margin-top:16px"><div class="sub-head"><span class="fo">🧭</span>' +
       '<b>Đánh giá chung — Tiêu chuẩn ' + STD + '</b>' + nhanEduQA('4.4') + '<span class="tdg-luu" id="luu-dgtc">✓ đã lưu</span></div>' +
       '<div class="sub-body" style="display:block;padding:14px 16px">' +
+      (suaDuoc ? '<p class="tt-luu-goi-y">Tự lưu khi bấm ra ngoài ô (hoặc nhấn Tab) — không cần nút Lưu. Dưới mỗi ô vừa sửa có dòng báo “Đã lưu lúc …”.</p>' : '') +
       MUC_DGTC.map(function (m) {
         return '<div class="hs-o"><label>' + m[1] + nutChep('Tiêu chuẩn ' + STD + ' — ' + m[1], 'dg.' + STD + '.' + m[0]) + '</label>' +
           '<textarea ' + (suaDuoc ? '' : 'disabled ') + 'onblur="tcqgLuuDGTC(\'' + m[0] + '\', this.value)">' +
@@ -1101,6 +1106,7 @@
       '<b>Các mục viết bằng lời — EduQA 4.1, 4.2, 4.5 (Biểu 1 Phần I và Phần III)</b>' +
       '<span class="tdg-luu" id="luu-bc">✓ đã lưu</span><span class="sub-arrow">▶</span></div>' +
       '<div class="sub-body" style="padding:14px 16px">' +
+      '<p class="tt-luu-goi-y">Tự lưu khi bấm ra ngoài ô (hoặc nhấn Tab) — không cần nút Lưu. Dưới mỗi ô vừa sửa có dòng báo “Đã lưu lúc …”.</p>' +
       cotBC().map(function (nh) {
         return '<div class="nhan-nho" style="margin:12px 0 8px">' + thoat(nh.nhom) + (nh.eduqa ? ' ' + nhanEduQA(nh.eduqa) : '') + '</div>' +
           nh.muc.map(function (m) {
