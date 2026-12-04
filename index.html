@@ -85,8 +85,8 @@
        Không gọi Google Fonts nữa: bớt một phụ thuộc bên ngoài, trang vẫn đúng
        phông khi mạng trường chập chờn. -->
   <link rel="stylesheet" href="fonts-utm-avo.css?v=2026093005">
-  <link rel="stylesheet" href="style.min.css?v=deb1608d85">
-  <!-- 30/11/2026: tông màu EduQA (bdclgd.vn) CHỈ cho màn Tự đánh giá #mh-chuanqg — thầy Chung yêu cầu; chép từ app mầm non -->
+  <link rel="stylesheet" href="style.min.css?v=9c9b0c2f44">
+  <!-- 30/11/2026: tông màu riêng CHỈ cho màn Tự đánh giá #mh-chuanqg (lấy từ EduQA; 04/12/2026 đã chuyển sang nộp QLGD) — thầy Chung yêu cầu; chép từ app mầm non -->
   <link rel="stylesheet" href="css-them/tong-eduqa.css?v=2026113001">
 </head>
 <body class="dang-khoa">
@@ -388,7 +388,7 @@
 
     <div id="kd-buoc" class="kd-buoc"></div>
 
-    <!-- 20/11/2026: bảng "Nộp lên EduQA" lên đầu trang, luôn mở — js/tcqg-eduqa.js -->
+    <!-- 20/11/2026: bảng "Nộp lên QLGD" (04/12/2026, trước là EduQA) lên đầu trang, luôn mở — js/tcqg-eduqa.js -->
     <div id="kd-eduqa"></div>
 
     <div class="kd-tong">
@@ -396,14 +396,14 @@
       <div class="kd-nut">
         <button id="kd-nut-hd" style="display:none" onclick="chuyenManHinh('quantri');window.moQuanTri&&moQuanTri('hd')">✏ Sửa hội đồng</button>
         <button id="kd-nut-kh" style="display:none" onclick="chuyenManHinh('quantri');window.moQuanTri&&moQuanTri('kh')">📈 Kế hoạch cải tiến</button>
-        <!-- Xuất danh mục minh chứng đúng mẫu "Nhập từ Excel" của EduQA (bdclgd.vn) — js/xuat-minh-chung-eduqa.js -->
-        <button id="kd-nut-eduqa" style="display:none" onclick="window.xuatMinhChungEduQA&&xuatMinhChungEduQA()" title="Tệp Excel đúng mẫu mục 4.3 Minh chứng của phần mềm EduQA">📤 Xuất minh chứng cho EduQA</button>
+        <!-- Xuất kho minh chứng theo các cột của QLGD 1.10.2 — js/xuat-minh-chung-eduqa.js -->
+        <button id="kd-nut-eduqa" style="display:none" onclick="window.xuatMinhChungEduQA&&xuatMinhChungEduQA()" title="Tệp Excel theo cột Kho minh chứng (1.10.2) của Hệ thống QLGD">📤 Xuất kho minh chứng cho QLGD</button>
       </div>
     </div>
 
     <div id="kd-giai-thich" class="kd-vi"></div>
     <div id="kd-hoi-dong"></div>
-    <!-- Bảng sáu mục EduQA (bdclgd.vn): app soạn tới đâu, dán vào đâu — js/tcqg-eduqa.js -->
+    <!-- Bảng sáu thẻ QLGD 1.10: app soạn tới đâu, dán vào đâu — js/tcqg-eduqa.js -->
 
     <div class="kd-thanh" id="kd-thanh"></div>
 
@@ -549,7 +549,7 @@
         Thêm/bớt/đổi thứ tự tệp → sửa trong <template> rồi chạy lại lệnh ấy.
      supabase-js đứng SAU gói: chỉ supabase-ket-noi.js dùng, và dùng sau khi
      trang dựng xong — để gói chạy trước cho cauhinh.js đi hỏi cấu hình sớm. -->
-<script src="js/goi.min.js?v=fae6cc0eb7"></script>
+<script src="js/goi.min.js?v=8fea7446e3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <template id="goi-nguon">
 <!-- Trình duyệt KHÔNG chạy gì trong <template>. Đây là danh sách nguồn của

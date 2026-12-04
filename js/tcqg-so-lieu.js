@@ -355,9 +355,9 @@
       return h;
     });
   };
-  // Dòng số liệu cho gói nội dung EduQA (tcqg-eduqa.js, trang 2) — theo mục 3 EduQA bản tiểu học:
-  // 3.1 thông tin chung · 3.2 số lớp · 3.3 công trình · 3.4 a/b đội ngũ · 3.5 a/b học sinh, phổ cập.
-  var MUC_EDUQA = { lop: '3.2', ct: '3.3', gv: '3.4 b', hs: '3.5 a', pc: '3.5 b' };
+  // Dòng số liệu cho trang "Đối chiếu 1.10.6" của gói nội dung QLGD (tcqg-eduqa.js, 04/12/2026):
+  // QLGD tự điền Cơ sở dữ liệu từ dữ liệu trường; app chỉ đưa số 03 năm để Hội đồng soát lại.
+  var MUC_EDUQA = { lop: 'Lớp', ct: 'Công trình', gv: 'Đội ngũ', hs: 'Học sinh', pc: 'Phổ cập' };
   window.soLieu3NamDong = function (nam) {
     return nap(nam).then(function (D) {
       var cuoi = D.ds[2], dong = [];

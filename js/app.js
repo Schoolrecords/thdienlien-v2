@@ -51,8 +51,8 @@
 
   // ── BẢO ĐẢM CHẤT LƯỢNG (TT57): một nút menu, hàng thẻ con (20/11/2026, thầy Chung "Em làm cả đi em") ──
   // TT57 coi tự đánh giá – cải tiến – theo dõi dữ liệu là MỘT chu trình bảo đảm chất lượng; công nhận chuẩn
-  // quốc gia là việc Sở thẩm định. Có EduQA (bdclgd.vn) rồi: app soạn + giữ bản gốc + dữ liệu hằng ngày,
-  // EduQA nộp. Hàng thẻ này chỉ là lối đi chung — mỗi thẻ mở đúng màn/ khối đã có, không đổi dữ liệu.
+  // quốc gia là việc Sở thẩm định. Từ 04/12/2026 nộp trên Hệ thống QLGD của Sở (mục 1.10, thôi EduQA):
+  // app soạn + giữ bản gốc + dữ liệu hằng ngày, QLGD nộp. Hàng thẻ này chỉ là lối đi chung — mỗi thẻ mở đúng màn/ khối đã có, không đổi dữ liệu.
   function laBGHBdcl() {
     var u = window.NGUOI_DUNG;
     return !!u && (u.vai_tro === 'admin' || u.vai_tro === 'ban_giam_hieu');
@@ -61,7 +61,7 @@
     ['tdg', 'Tự đánh giá (TT57)'],
     ['kh', 'Kế hoạch cải tiến'],
     ['dbcl', 'Chỉ tiêu, đối sánh, điều kiện'],
-    ['eduqa', 'Nộp lên EduQA']
+    ['eduqa', 'Nộp lên QLGD']
   ];
   function veTheBdcl(dangChon) {
     var ds = THE_BDCL.filter(function (t) { return t[0] !== 'kh' || laBGHBdcl(); });
@@ -128,7 +128,7 @@
   }
 
   // ── MINH CHỨNG TỰ ĐÁNH GIÁ (TT57 Phụ lục IV) — 20/11/2026 ──
-  // Hồ sơ trong kho KHÔNG mặc nhiên là minh chứng. Chỉ hồ sơ qua cửa này mới ra tệp EduQA, Phần IV báo cáo
+  // Hồ sơ trong kho KHÔNG mặc nhiên là minh chứng. Chỉ hồ sơ qua cửa này mới ra tệp kho minh chứng QLGD, Phần IV báo cáo
   // tự đánh giá, danh mục minh chứng và chip gắn mã ở màn Trường chuẩn quốc gia:
   //  · còn quản lý (không 'da_dong') và có gắn tiêu chí;
   //  · cột ho_so.dung_mc (sql/92 — Ban giám hiệu chọn Có/Không) nếu đã đặt thì theo cột;

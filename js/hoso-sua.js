@@ -78,15 +78,17 @@
     '<div class="goi-y">Người được chọn tự sửa được hồ sơ này mà không cần quản trị.</div></div>' +
     '<div class="hs-o"><label>Đường dẫn thư mục Google Drive</label>' +
     '<input id="hsLink" placeholder="https://drive.google.com/drive/folders/…">' +
-    '<div class="goi-y">Dán đường dẫn thư mục chứa tệp của hồ sơ này.</div></div>' +
+    '<div class="goi-y">Dán đường dẫn thư mục chứa tệp của hồ sơ này.</div>' +
+    // Thư mục tương ứng trên QLGD 1.10.2 (bảng nối ở xuat-minh-chung-eduqa.js) — để người gắn minh chứng chọn đúng.
+    '<div class="goi-y hs-qlgd" id="hsQLGD" style="display:none"></div></div>' +
     '<div class="hs-o"><label>Ghi chú</label>' +
     '<textarea id="hsGhiChu" placeholder="Ghi chú nội bộ, ví dụ: còn thiếu biên bản tháng 9…"></textarea></div>' +
     // VỊ TRÍ LƯU TRỮ / ĐỊNH DẠNG (16/11/2026) — cột "Định dạng, vị trí lưu trữ hoặc đường dẫn điện tử" của
     // danh mục minh chứng (TT57 Phụ lục IV). Hồ sơ KHÔNG số hoá ghi nơi lưu ở đây là đúng luật (PL IV II.3c).
-    // Nút Xuất minh chứng cho EduQA đưa ô này vào cột Ghi chú. Ghi chú nội bộ KHÔNG ra ngoài. (Bản gốc ở app mầm non.)
+    // Tệp kho minh chứng QLGD đưa ô này vào cột Vị trí bản giấy. Ghi chú nội bộ KHÔNG ra ngoài. (Bản gốc ở app mầm non.)
     '<div class="hs-o"><label>Vị trí lưu trữ / định dạng (danh mục minh chứng)</label>' +
     '<input id="hsDinhDang" placeholder="Ví dụ: PDF trên Drive · hoặc: Bản giấy, tủ hồ sơ phòng Hiệu trưởng">' +
-    '<div class="goi-y">Ghi nơi lưu khi hồ sơ không có link Drive. In vào danh mục minh chứng và tệp xuất cho EduQA.</div></div>' +
+    '<div class="goi-y">Ghi nơi lưu khi hồ sơ không có link Drive. In vào danh mục minh chứng và ô Vị trí bản giấy trên QLGD.</div></div>' +
     // DÙNG LÀM MINH CHỨNG TỰ ĐÁNH GIÁ (20/11/2026; cột ho_so.dung_mc — sql/92, chưa chạy thì ô ẩn). Chỉ Ban giám hiệu.
     // "Tự động" = theo app.js lyDoNgoaiMinhChung: hồ sơ Đảng, Đoàn không đưa; hồ sơ khác có gắn tiêu chí thì đưa.
     '<div class="hs-o" id="hsODungMC" style="display:none"><label>Dùng làm minh chứng tự đánh giá (TT57)</label>' +
@@ -154,7 +156,12 @@
     var hMC = (window.HO_SO || []).filter(function (x) { return x.ma === ma; })[0];
     var lyMD = hMC && window.lyDoNgoaiMinhChung ? window.lyDoNgoaiMinhChung(hMC, true) : '';
     $('hsDungMCGoiY').textContent = 'Tự động: ' + (lyMD ? 'không đưa — ' + lyMD.toLowerCase() + '.' : 'đưa vào khi hồ sơ có gắn tiêu chí.') +
-      ' Hồ sơ được đưa sẽ có trong tệp EduQA và Phần IV báo cáo tự đánh giá.';
+      ' Hồ sơ được đưa sẽ có trong tệp kho minh chứng QLGD và Phần IV báo cáo tự đánh giá.';
+    var qg = hMC && hMC.tc && hMC.tc.length && !lyMD && window.thuMucQLGD ? window.thuMucQLGD(hMC) : null;
+    $('hsQLGD').textContent = qg ? 'Trên QLGD (1.10.2 Kho minh chứng): thư mục ' + qg.thuMuc + ', ' +
+      (qg.truongCu ? 'để trong LAU_DAI/TRUONG_CU_…' : qg.lauDai ? 'để ở LAU_DAI' : 'để theo năm học') +
+      (qg.kin ? ' · 🔒 kín, chỉ gắn bản trích' : '') + (qg.nguon === 'bang' ? '.' : ' · app đoán, nhờ soát lại.') : '';
+    $('hsQLGD').style.display = qg ? '' : 'none';
     veNutTrangThai();
 
     $('hsTenMoi').value = hs.ten || '';

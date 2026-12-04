@@ -37,33 +37,33 @@
   // Là HÀM chứ không phải hằng: hai nhãn "Kiến nghị với …" lấy tên cơ quan từ
   // CAU_HINH, mà cấu hình trường về SAU khi tệp này nạp — chụp lúc nạp tệp thì
   // nhãn mãi mãi là chữ chung "cơ quan quản lý ngành". Đọc lúc vẽ mới đúng.
-  // Tên nhóm và nhãn ô theo ĐÚNG mục của phần mềm EduQA (bdclgd.vn) — thầy
-  // Chung chốt 16/11/2026 "làm cho chuẩn" (mầm non trước, tiểu học cùng ngày):
-  // hội đồng soạn ở app, nộp trên EduQA, nên nhìn ô nào ở app là biết dán vào
-  // ô nào bên kia. `eduqa` = mã mục EduQA để vẽ nhãn dẫn sang (js/tcqg-eduqa.js).
+  // Tên nhóm và nhãn ô theo ĐÚNG mục 1.10 của Hệ thống QLGD Nghệ An (qlgd.nghean.gov.vn)
+  // — 04/12/2026 thôi dùng EduQA: hội đồng soạn ở app, nộp trên QLGD, nhìn ô nào ở
+  // app là biết dán vào ô nào bên kia. `eduqa` = mã mục QLGD để vẽ nhãn dẫn sang
+  // (js/tcqg-eduqa.js; tên thuộc tính giữ cho khỏi đổi bản mầm non).
   function cotBC() { return [
-    { nhom: 'Thông tin chung (EduQA ghi năm thành lập ở 3.1)', muc: [
+    { nhom: 'Thông tin chung', muc: [
       ['nam_thanh_lap', 'Năm thành lập trường', 1]] },
-    { nhom: '4.1 Bối cảnh và đặc điểm — Biểu 1 Phần I', eduqa: '4.1', muc: [
-      ['kt_xh', 'Điều kiện kinh tế - xã hội địa phương', 0],
-      ['thuan_loi', 'Thuận lợi', 0],
-      ['kho_khan', 'Khó khăn', 0],
-      ['dac_diem_nguoi_hoc', 'Đặc điểm người học (học sinh)', 0]] },
-    { nhom: '4.2 Quá trình thực hiện tự đánh giá — Biểu 1 Phần I mục 4', eduqa: '4.2', muc: [
+    { nhom: 'Bối cảnh và đặc điểm (QLGD 1.10.1) — Biểu 1 Phần I', eduqa: '1.10.1', muc: [
+      ['kt_xh', 'a) Điều kiện kinh tế - xã hội địa phương', 0],
+      ['thuan_loi', 'b) Thuận lợi', 0],
+      ['kho_khan', 'c) Khó khăn', 0],
+      ['dac_diem_nguoi_hoc', 'd) Đặc điểm người học', 0]] },
+    { nhom: 'Quá trình thực hiện tự đánh giá (QLGD 1.10.1) — Biểu 1 Phần I mục 4', eduqa: '1.10.1', muc: [
       ['lap_ke_hoach', 'a) Lập kế hoạch TĐG — quyết định thành lập Hội đồng, kế hoạch TĐG', 0],
       ['to_chuc_thuc_hien', 'b) Tổ chức thực hiện — phân công, thu thập minh chứng, rà soát hoạt động', 0],
       ['kiem_tra_phan_tich', 'c) Kiểm tra, phân tích — phân tích minh chứng, đối chiếu yêu cầu, xác định mức', 0],
       ['tong_hop_xac_nhan', 'd) Tổng hợp và xác nhận kết quả tự đánh giá', 0]] },
-    { nhom: '4.5 Kết luận chung — Biểu 1 Phần III', eduqa: '4.5', muc: [
-      ['khai_quat', 'Khái quát về mức độ đáp ứng tiêu chuẩn chất lượng giáo dục', 0],
+    { nhom: 'Kết luận chung (QLGD 1.10.5) — Biểu 1 Phần III', eduqa: '1.10.5', muc: [
+      ['khai_quat', '1. Khái quát mức độ đáp ứng tiêu chuẩn, mức độ ổn định, tính bền vững của hệ thống bảo đảm chất lượng nội bộ', 0],
       ['kn_so', 'a) Kiến nghị với ' + ((window.CAU_HINH && window.CAU_HINH.CO_QUAN_THUONG) || 'Sở Giáo dục và Đào tạo'), 0],
       ['kn_ubnd', 'b) Kiến nghị với ' + ((window.CAU_HINH && window.CAU_HINH.CHU_QUAN_THUONG) || 'Ủy ban nhân dân'), 0],
       ['kn_khac', 'c) Với tổ chức, cá nhân liên quan (nếu có — trống thì báo cáo không in mục này)', 0]] }
   ]; }
-  // Nhãn trùng chữ EduQA (Tiêu chuẩn n / Đánh giá chung)
+  // Nhãn trùng chữ QLGD 1.10.4 (Đánh giá chung ở tiêu chí cuối của tiêu chuẩn)
   var MUC_DGTC = [
-    ['diem_manh', 'Điểm mạnh nổi bật'],
-    ['han_che_nguyen_nhan', 'Điểm hạn chế trọng tâm và nguyên nhân cốt lõi'],
+    ['diem_manh', '1. Điểm mạnh nổi bật'],
+    ['han_che_nguyen_nhan', '2. Điểm hạn chế trọng tâm và nguyên nhân cốt lõi'],
     ['xu_huong_3_nam', 'Định hướng cải tiến — a) Phân tích chung về xu hướng chất lượng của Tiêu chuẩn trong 03 năm học liên tiếp'],
     ['van_de_uu_tien', 'Định hướng cải tiến — b) Các vấn đề trọng tâm cần ưu tiên cải tiến ở tiêu chuẩn']
   ];
@@ -118,7 +118,7 @@
   window.tcqgVeLaiQuyen = function () {
     if (TAI_HONG || !$('#kd-thanh')) return;
     veThanh();
-    veEduQA();   // 20/11/2026: Thư ký mới nhận vai → thấy bảng Nộp lên EduQA; thành viên → Phần việc của tôi
+    veEduQA();   // 20/11/2026: Thư ký mới nhận vai → thấy bảng Nộp lên QLGD; thành viên → Phần việc của tôi
     var ct = $('#kd-chi-tiet'), dang = document.activeElement;
     var dangGo = !!(ct && dang && ct.contains(dang) && /^(TEXTAREA|INPUT|SELECT)$/.test(dang.tagName));
     veList();
@@ -407,14 +407,14 @@
   function veBuoc() {
     var goc = $('#kd-buoc');
     if (!goc) return;
-    // 20/11/2026: lưới 9 bước cũ bỏ — bảng tiến độ duy nhất là "Nộp lên EduQA" (tcqg-eduqa.js) cho người giữ bút.
+    // 20/11/2026: lưới 9 bước cũ bỏ — bảng tiến độ duy nhất là "Nộp lên QLGD" (tcqg-eduqa.js) cho người giữ bút.
     // Thành viên hội đồng khác chỉ thấy PHẦN VIỆC CỦA MÌNH: các tiêu chí được giao.
     if (duocXuat() || !TC.length) { goc.innerHTML = ''; return; }
     var cuaToi = TC.filter(function (t) { return coQuyenCham(t.ma); });
     if (!cuaToi.length) { goc.innerHTML = ''; return; }
     var ds = window.dsHoSoVaMCC ? window.dsHoSoVaMCC() : window.HO_SO;
     goc.innerHTML = '<div class="kd-buoc-dau"><b>Phần việc của tôi — năm học ' + thoat(NAM_DL || NAM) + '</b>' +
-      '<span>Viết hiện trạng từng ý, gắn minh chứng; Ban giám hiệu chép sang EduQA.</span></div>' +
+      '<span>Viết từng yêu cầu, gắn minh chứng; người giữ tài khoản QLGD của trường chép sang Hệ thống của Sở.</span></div>' +
       '<div class="cuon-ngang"><table class="bang-quan-tri nho"><thead><tr><th>Tiêu chí</th><th>Đã viết</th><th>Minh chứng</th><th></th></tr></thead><tbody>' +
       cuaToi.map(function (t) {
         var nh = ((NOI_HAM[t.ma + '|1'] || []).concat(NOI_HAM[t.ma + '|2'] || []));
@@ -444,7 +444,7 @@
     if (d === 'bc') $('#kd-bao-cao').scrollIntoView({ behavior: 'smooth' });
   }
 
-  // Lối đi từ bảng "Nộp lên EduQA" (tcqg-eduqa.js, 20/11/2026): qt:<thẻ Quản trị> · tc · dg · bc
+  // Lối đi từ bảng "Nộp lên QLGD" (tcqg-eduqa.js, 20/11/2026): qt:<thẻ Quản trị> · tc · dg · bc
   window.tcqgDi = function (d) {
     if (d.indexOf('qt:') === 0) { window.chuyenManHinh('quantri'); if (window.moQuanTri) window.moQuanTri(d.slice(3)); return; }
     if (d === 'tc') { TAB_CT = 'nd'; veChiTiet(); $('#kd-lam').scrollIntoView({ behavior: 'smooth' }); return; }
@@ -469,7 +469,7 @@
     veBaoCao();
     // Có cả nhánh ẩn: vai bị hạ giữa phiên (Quản trị đổi vai rồi vé tự làm
     // mới) thì hai nút sửa không được đứng lại trên màn.
-    // 20/11/2026: Sửa hội đồng, Kế hoạch cải tiến, Xuất minh chứng nay ở bảng "Nộp lên EduQA" — ba nút cũ ẩn.
+    // 20/11/2026: Sửa hội đồng, Kế hoạch cải tiến, Xuất minh chứng nay ở bảng "Nộp lên QLGD" — ba nút cũ ẩn.
     $('#kd-nut-hd').style.display = 'none';
     $('#kd-nut-kh').style.display = 'none';
     window.veHoiDongTCQG && window.veHoiDongTCQG(NAM_DL || NAM);
@@ -493,7 +493,7 @@
         return '<option value="' + t.so + '"' + (STD === t.so ? ' selected' : '') + '>Tiêu chuẩn ' + t.so + ' — ' + thoat(t.ten) + '</option>';
       }).join('') + '</select>' +
       '<span class="sp"></span>' +
-      '';   // 20/11/2026: hai nút xuất Word chuyển xuống chân bảng "Nộp lên EduQA"
+      '';   // 20/11/2026: hai nút xuất Word chuyển xuống chân bảng "Nộp lên QLGD"
     $('#kd-nam-hoc').addEventListener('change', function () { NAM = this.value; taiTCQG(); });
     $('#kd-std').addEventListener('change', function () { STD = +this.value; veList(); veDanhGiaChung(); });
   }
@@ -722,13 +722,11 @@
     var dsNH = NOI_HAM[c.ma + '|' + muc] || [];
     html += canhBaoMoTa(c, muc, dat, dsNH);
     var viet = dsNH.filter(function (n) { var h = HT_NH[n.id]; return h && h.hien_trang && h.hien_trang.trim(); }).length;
-    // "Mô tả hiện trạng" = đúng tên ô của EduQA (4.4 › tiêu chí › Mức n). Nút
-    // Chép ghép các đoạn đã viết theo nội hàm + mã minh chứng đã gắn thành
-    // một bài để dán vào EduQA (js/tcqg-eduqa.js) — không viết thêm chữ nào.
-    var coMoTa = window.TCQG_EDUQA && window.TCQG_EDUQA.moTa(c.ma, muc).trim();
-    html += '<div class="tt-box"><div class="tt-dau"><b>Mô tả hiện trạng — Mức ' + muc + '</b>' + nhanEduQA('4.4') +
-      (coMoTa ? '<button class="nut-chep-eduqa" data-eduqa-khoa="44.' + c.ma + '.' + muc + '" onclick="tcqgChepMoTa(\'' + c.ma + '\',' + muc + ')" title="Ghép các đoạn đã viết thành một bài để dán vào ô Mô tả hiện trạng trên EduQA">📋 Chép sang EduQA</button>' : '') +
-      (dsNH.length ? '<span class="dem-nh" data-dem="' + c.ma + '|' + muc + '">đã viết ' + viet + '/' + dsNH.length + ' nội hàm</span>' : '') +
+    // QLGD 1.10.4 tách mỗi mức thành "Yêu cầu m.n" trùng từng nội hàm của app (04/12/2026):
+    // mỗi yêu cầu một nút 📋 Chép (js/tcqg-eduqa.js nutYeuCau) — chép trích yếu đã bỏ
+    // mã minh chứng của app, vì QLGD tự cấp mã khi trường bấm gắn.
+    html += '<div class="tt-box"><div class="tt-dau"><b>Trích yếu theo yêu cầu — Mức ' + muc + '</b>' + nhanEduQA('1.10.4') +
+      (dsNH.length ? '<span class="dem-nh" data-dem="' + c.ma + '|' + muc + '">đã viết ' + viet + '/' + dsNH.length + ' yêu cầu</span>' : '') +
       (coQuyenCham(c.ma) && !DANG_SUA ? '<button class="ct-quaylai" onclick="tcqgSua(true)">✏ Chỉnh sửa</button>' : '') +
       '</div>';
     if (DANG_SUA && coQuyenCham(c.ma)) {
@@ -738,8 +736,9 @@
         var dong = dsNH.map(function (n) {
           var h = HT_NH[n.id];
           if (h && h.hien_trang && h.hien_trang.trim()) {
-            var chu = h.hien_trang.trim();
-            return '<div class="ct-tomtat co">✓ ' + thoat(chu.length > 160 ? chu.slice(0, 160) + '…' : chu) + '</div>';
+            var chu = h.hien_trang.trim(), stt = dsNH.indexOf(n) + 1;
+            return '<div class="ct-tomtat co"><b>Yêu cầu ' + muc + '.' + stt + '</b> ' + thoat(chu.length > 160 ? chu.slice(0, 160) + '…' : chu) +
+              (duocXuat() && window.TCQG_EDUQA && window.TCQG_EDUQA.nutYeuCau ? window.TCQG_EDUQA.nutYeuCau(c.ma, muc, stt) : '') + '</div>';
           }
           return '';
         }).join('');
@@ -765,8 +764,9 @@
       var daGan = h.ma_minh_chung || [];
       var xong = h.hien_trang && h.hien_trang.trim();
       return '<div class="nh-o' + (xong ? ' xong' : '') + '" data-nh-o="' + n.id + '">' +
-        '<div class="nh-so">Nội hàm ' + (i + 1) + '/' + dsNH.length +
+        '<div class="nh-so">Yêu cầu ' + muc + '.' + (i + 1) + ' <span class="nh-tren">(' + (i + 1) + '/' + dsNH.length + ')</span>' +
         (muc === 2 ? nutKhung() : '') +
+        (duocXuat() && window.TCQG_EDUQA && window.TCQG_EDUQA.nutYeuCau ? window.TCQG_EDUQA.nutYeuCau(c.ma, muc, i + 1) : '') +
         '<span class="tdg-luu" id="luu-nh-' + n.id + '">✓ đã lưu</span></div>' +
         '<div class="nh-vb">' + thoat(n.noi_dung) + '</div>' +
         '<textarea' + (muc === 2 ? ' style="min-height:110px"' : '') + ' placeholder="' + (muc === 2 ? GOI_Y_M2 : 'Nhà trường đã làm gì cho đúng yêu cầu này? Ghi số liệu cụ thể, mã minh chứng.') + '"' +
@@ -777,6 +777,7 @@
                 ' title="' + thoat(mc.ten) + '" onclick="tcqgBatMC(' + n.id + ',\'' + mc.ma + '\',this)">' + mc.ma + '</button>';
             }).join('') + '</div>'
           : '<div class="nh-mcs">Chưa có minh chứng nào gắn tiêu chí ' + c.ma + '. <button class="nut-vien nho" onclick="tcqgMoGanMC()">＋ Gắn minh chứng</button></div>') +
+        (duocXuat() && window.TCQG_EDUQA && window.TCQG_EDUQA.ganQLGD ? window.TCQG_EDUQA.ganQLGD(c.ma, muc, i + 1) : '') +
         '</div>';
     }).join('') +
     '<div style="margin-top:10px"><button class="nut-vien nho" onclick="tcqgSua(false)">✔ Xong — thu gọn</button></div>';
@@ -1061,7 +1062,7 @@
       ['Chủ tịch', 'Phó Chủ tịch', 'Thư ký'].indexOf(window.TCQG_VAI_HD || '') >= 0 ||
       (window.TCQG_TC_CUA_TOI || []).some(function (m) { return m.indexOf(STD + '.') === 0; }));
     goc.innerHTML = '<div class="sub open" style="margin-top:16px"><div class="sub-head"><span class="fo">🧭</span>' +
-      '<b>Đánh giá chung — Tiêu chuẩn ' + STD + '</b>' + nhanEduQA('4.4') + '<span class="tdg-luu" id="luu-dgtc">✓ đã lưu</span></div>' +
+      '<b>Đánh giá chung — Tiêu chuẩn ' + STD + '</b>' + nhanEduQA('1.10.4') + '<span class="tdg-luu" id="luu-dgtc">✓ đã lưu</span></div>' +
       '<div class="sub-body" style="display:block;padding:14px 16px">' +
       (suaDuoc ? '<p class="tt-luu-goi-y">Tự lưu khi bấm ra ngoài ô (hoặc nhấn Tab) — không cần nút Lưu. Dưới mỗi ô vừa sửa có dòng báo “Đã lưu lúc …”.</p>' : '') +
       MUC_DGTC.map(function (m) {
@@ -1103,7 +1104,7 @@
     var bc = BC || {};
     goc.innerHTML = '<div class="sub" style="margin-top:14px"><div class="sub-head" role="button" ' +
       'onclick="this.parentNode.classList.toggle(\'open\')"><span class="fo">🖋</span>' +
-      '<b>Các mục viết bằng lời — EduQA 4.1, 4.2, 4.5 (Biểu 1 Phần I và Phần III)</b>' +
+      '<b>Các mục viết bằng lời — QLGD 1.10.1 và 1.10.5 (Biểu 1 Phần I và Phần III)</b>' +
       '<span class="tdg-luu" id="luu-bc">✓ đã lưu</span><span class="sub-arrow">▶</span></div>' +
       '<div class="sub-body" style="padding:14px 16px">' +
       '<p class="tt-luu-goi-y">Tự lưu khi bấm ra ngoài ô (hoặc nhấn Tab) — không cần nút Lưu. Dưới mỗi ô vừa sửa có dòng báo “Đã lưu lúc …”.</p>' +
