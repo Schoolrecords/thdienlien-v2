@@ -354,6 +354,7 @@
       ((r[4] && r[4].data) || []).forEach(function (x) { V.siSo[x.buoi + '|' + chuanLop(x.lop)] = x; });
       ((r[5] && !r[5].error && r[5].data) || []).forEach(function (x) {
         var kk = x.buoi + '|' + chuanLop(x.lop);
+        if (anTen(x)) return;
         (V.vang[kk] = V.vang[kk] || []).push({ ten: (x.hoc_sinh && x.hoc_sinh.ho_ten) || x.hoc_sinh_ma, phep: x.phep });
       });
       // Gợi ý tên bài: kế hoạch dạy học của tuần (điền sẵn) + các bài đã ghi gần đây của đúng lớp + môn
@@ -475,6 +476,8 @@
     return html + '</div>';
   }
 
+  // KIN_TEN_HS (sql/94): không được đọc tên thì sổ chỉ ghi số vắng (diem_danh_lop), không ghi mã học sinh
+  function anTen(x) { return !!window.CAU_HINH.KIN_TEN_HS && !(x.hoc_sinh && x.hoc_sinh.ho_ten); }
   function veVang(lop, b) {
     var ss = V.siSo[b + '|' + chuanLop(lop)], ds = V.vang[b + '|' + chuanLop(lop)] || [];
     if (!ss && !ds.length) return '<div class="sdb-vang mo">Chưa điểm danh buổi này.</div>';
@@ -739,7 +742,7 @@
         ((r[3] && !r[3].error && r[3].data) || []).forEach(function (x) { if (x.ngay === n && x.loai !== 'lam_bu') o.nghi = x; });
         ((r[4] && r[4].data) || []).forEach(function (x) { if (x.ngay === n) o.siSo[x.buoi] = x; });
         ((r[5] && !r[5].error && r[5].data) || []).forEach(function (x) {
-          if (x.ngay === n) (o.vang[x.buoi] = o.vang[x.buoi] || []).push({ ten: (x.hoc_sinh && x.hoc_sinh.ho_ten) || x.hoc_sinh_ma, phep: x.phep });
+          if (x.ngay === n && !anTen(x)) (o.vang[x.buoi] = o.vang[x.buoi] || []).push({ ten: (x.hoc_sinh && x.hoc_sinh.ho_ten) || x.hoc_sinh_ma, phep: x.phep });
         });
         return o;
       });

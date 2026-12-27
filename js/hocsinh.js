@@ -60,6 +60,10 @@
   var LOI_CHU = '';
   var daNoi = false;
   var XEM_THU = false;
+  // Trường khai "KIN_TEN_HS" (sql/94, thầy Chung 27/12/2026): màn này chỉ còn sĩ số, không danh sách,
+  // không tìm theo tên học sinh. Tên chỉ có trong Sổ chủ nhiệm (GVCN lớp mình; BGH xem).
+  function kin() { return !!(window.CAU_HINH && window.CAU_HINH.KIN_TEN_HS) && !XEM_THU; }
+  var KY_THUAT = false;   // tài khoản kỹ thuật: máy chủ không cho đọc sổ → không vẽ nút Sổ chủ nhiệm
 
   // ── Đọc hết bảng lớn theo trang 1000 dòng (mẫu chung của dự án) ──
   // BẮT BUỘC có .order(): PostgREST không hứa thứ tự nào cả nếu truy vấn
@@ -118,6 +122,11 @@
           NAM = (co[hienHanh] ? hienHanh : CAC_NAM[0]) || hienHanh || '';
         }
         if (!CAC_NAM.length) return [];
+        if (kin()) return Promise.all([may.rpc('si_so_lop', { p_nam: NAM }), may.rpc('la_tk_ky_thuat')]).then(function (r) {
+          if (r[0].error) throw r[0].error;
+          KY_THUAT = !(r[1] && r[1].error) && r[1].data === true;
+          return r[0].data || [];
+        });
         return taiHet('hoc_sinh_lop',
           'hoc_sinh_ma, lop, khoi, trang_thai, hoc_sinh(ma, ho_ten, ngay_sinh, gioi_tinh, khuyet_tat_hoa_nhap)',
           [['nam_hoc', NAM]]);
@@ -125,6 +134,7 @@
       .then(function (ds) {
         var moi = {};
         (ds || []).forEach(function (d) {
+          if (kin()) { moi[d.lop] = { khoi: d.khoi, coSo: '', coSoMa: '', em: [], dem: d }; return; }
           if (d.trang_thai && d.trang_thai !== 'dang_hoc') return;   // chuyển đi / thôi học
           var h = d.hoc_sinh;
           if (!h) return;
@@ -286,7 +296,7 @@
   function coSdb() { return !!(window.SDB_BAT && window.SDB_BAT()); }
   function quyenSo() {
     var vt = (window.NGUOI_DUNG || {}).vai_tro || '', q = window.SCN_QUYEN || {};
-    var bgh = XEM_THU || vt === 'admin' || vt === 'ban_giam_hieu';
+    var bgh = !KY_THUAT && (XEM_THU || vt === 'admin' || vt === 'ban_giam_hieu');
     return { so: bgh || LOP_TOI.length > 0 || !!q.gvcn, kiemTra: bgh || TO_TOI.length > 0 || !!q.toKT };
   }
   window.LOP_HOC_QUYEN = quyenSo;
@@ -355,7 +365,7 @@
   }
   function coTheXemSo(lop) {
     if (XEM_THU) return true;
-    var u = window.NGUOI_DUNG, vt = u ? u.vai_tro : '';
+    var u = window.NGUOI_DUNG, vt = u && !KY_THUAT ? u.vai_tro : '';
     return vt === 'admin' || vt === 'ban_giam_hieu' || LOP_TOI.indexOf(lop) >= 0 || laToKiemTra(lop);
   }
   function oSo(lop) {
@@ -406,6 +416,7 @@
   // ══════════ TÍNH ══════════
   function demLop(l) {
     var d = LOP[l], nam = 0, nu = 0, hn = 0;
+    if (d.dem) return { lop: l, khoi: d.khoi, coSo: d.coSo, coSoMa: d.coSoMa, gvcn: CN[l] || '', gvcnDK: d.cnDuKien || '', siSo: d.dem.tong, nam: d.dem.nam, nu: d.dem.nu, hn: d.dem.hoa_nhap };
     d.em.forEach(function (h) {
       if (h.gioi_tinh === 'Nam') nam++; else if (h.gioi_tinh === 'Nữ') nu++;
       if (h.khuyet_tat_hoa_nhap) hn++;
@@ -441,7 +452,7 @@
 
   function tong(ds) {
     var t = { lop: ds.length, hs: 0, nu: 0, hn: 0, chuaCN: 0 };
-    ds.forEach(function (x) { t.hs += x.siSo; t.nu += x.nu; t.hn += x.hn; if (!x.gvcn && !x.gvcnDK) t.chuaCN++; });
+    ds.forEach(function (x) { t.hs += x.siSo; t.nu += x.nu; t.hn = x.hn === null || t.hn === null ? null : t.hn + x.hn; if (!x.gvcn && !x.gvcnDK) t.chuaCN++; });
     return t;
   }
 
@@ -510,7 +521,7 @@
       '<select id="lh-loc-khoi" aria-label="Khối"><option value="">Tất cả khối</option>' +
       [1, 2, 3, 4, 5].map(function (k) { return '<option value="' + k + '"' + (LOC.khoi === String(k) ? ' selected' : '') + '>Khối ' + k + '</option>'; }).join('') +
       '</select>' +
-      '<input type="search" id="lh-tim" aria-label="Tìm" placeholder="Tìm lớp, giáo viên chủ nhiệm, học sinh…" autocomplete="off" value="' + thoat(LOC.tim) + '">' +
+      '<input type="search" id="lh-tim" aria-label="Tìm" placeholder="' + (kin() ? 'Tìm lớp, giáo viên chủ nhiệm…' : 'Tìm lớp, giáo viên chủ nhiệm, học sinh…') + '" autocomplete="off" value="' + thoat(LOC.tim) + '">' +
       '</div><div id="lh-kq"></div>' +
       '<details class="lh-gop" id="lh-gop"' + (GOP_MO ? ' open' : '') + '><summary>Tổng hợp theo ' +
       (NHIEU_CS ? 'điểm trường và khối' : 'khối') + '</summary><div id="lh-gop-than">' + bangTongHop() + '</div></details>';
@@ -537,7 +548,7 @@
     if (!o) return;
     var ds = locLop(), t = tong(ds), coLoc = !!(LOC.cs || LOC.khoi || LOC.tim.trim());
     var h = '<dl class="lh-so">' +
-      [[t.lop, 'Lớp'], [t.hs, 'Học sinh'], [t.nu, 'Nữ'], [t.hn, 'Hoà nhập'], [t.chuaCN, 'Lớp chưa có GVCN']].map(function (x, i) {
+      [[t.lop, 'Lớp'], [t.hs, 'Học sinh'], [t.nu, 'Nữ'], [t.hn === null ? '—' : t.hn, 'Hoà nhập'], [t.chuaCN, 'Lớp chưa có GVCN']].map(function (x, i) {
         return '<div' + (i === 4 && x[0] ? ' class="canh"' : '') + '><dt>' + x[1] + '</dt><dd>' + x[0] + '</dd></div>';
       }).join('') + '</dl>' +
       (coLoc ? '<p class="lh-ghi">Số liệu theo bộ lọc đang chọn.</p>' : '');
@@ -594,7 +605,7 @@
 
     function dongLop(x, soTT) {
       var cuaToi = LOP_TOI.indexOf(x.lop) >= 0;
-      return '<tr class="lh-dong' + (cuaToi ? ' lh-toi' : '') + '" data-lh-lop="' + thoat(x.lop) + '" tabindex="0" title="Bấm để xem danh sách học sinh lớp ' + thoat(x.lop) + '">' +
+      return '<tr class="lh-dong' + (cuaToi ? ' lh-toi' : '') + '" data-lh-lop="' + thoat(x.lop) + '"' + (kin() ? '' : ' tabindex="0" title="Bấm để xem danh sách học sinh lớp ' + thoat(x.lop) + '"') + '>' +
           '<td class="so c-stt">' + soTT + '</td>' +
           '<td class="c-lop"><b>' + thoat(x.lop) + '</b>' +
           (x.khopHs.length ? '<small>' + x.khopHs.slice(0, 2).map(thoat).join(', ') +
@@ -605,7 +616,7 @@
             : '<span class="lh-chua">Chưa có GVCN</span>') + '</td>' +
           '<td class="so c-ss">' + x.siSo + '<span class="lh-dv"> HS</span></td>' +
           '<td class="so c-nn"><span class="lh-dv">Nam </span>' + x.nam + ' / <span class="lh-dv">Nữ </span>' + x.nu + '</td>' +
-          '<td class="so c-hn">' + (x.hn ? '<span class="lh-dv">Hoà nhập </span>' + x.hn : '<span class="lh-nhat">0</span>') + '</td>' +
+          '<td class="so c-hn">' + (x.hn === null ? '<span class="lh-nhat">—</span>' : x.hn ? '<span class="lh-dv">Hoà nhập </span>' + x.hn : '<span class="lh-nhat">0</span>') + '</td>' +
           '<td class="tt c-tt">' + oSo(x.lop) + oDuyet(x.lop) + oSdb(x.lop) + '</td></tr>';
     }
   }
@@ -622,7 +633,7 @@
       var t = tong(list);
       return '<tr' + (lop ? ' class="' + lop + '"' : '') + '>' + (NHIEU_CS ? '<td>' + nhan1 + '</td>' : '') + '<td>' + nhan2 + '</td>' +
         '<td class="so">' + t.lop + '</td><td class="so">' + t.hs + '</td><td class="so">' + t.nu + '</td>' +
-        '<td class="so">' + t.hn + '</td><td class="so">' + (t.chuaCN ? '<span class="lh-chua">' + t.chuaCN + '</span>' : '0') + '</td></tr>';
+        '<td class="so">' + (t.hn === null ? '—' : t.hn) + '</td><td class="so">' + (t.chuaCN ? '<span class="lh-chua">' + t.chuaCN + '</span>' : '0') + '</td></tr>';
     }
     var h = '<div class="lh-bang-boc"><table class="lh-bang lh-tq"><thead><tr>' +
       (NHIEU_CS ? '<th>Điểm trường</th>' : '') + '<th>Khối</th><th class="so">Số lớp</th><th class="so">Học sinh</th>' +
@@ -666,7 +677,7 @@
   // ── Bảng chi tiết lớp (trượt ra bên phải) ──
   function veDsHs(lop) {
     var d = LOP[lop];
-    if (!d) return;
+    if (!d || kin()) return;
     var x = demLop(lop), chua = x.siSo - x.nam - x.nu;
     $('#hsp-tieu-de').textContent = 'Lớp ' + lop;
     $('#hsp-phu').textContent = [CN[lop] ? 'GVCN: ' + CN[lop] : (d.cnDuKien ? 'GVCN (dự kiến, chưa đăng nhập): ' + d.cnDuKien : 'Chưa có GVCN'), d.em.length + ' học sinh',

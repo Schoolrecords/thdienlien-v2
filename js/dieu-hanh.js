@@ -481,7 +481,8 @@
       });
       var t0 = homNayISO(), demNghi = {};
       (kq[3].data || []).forEach(function (v) {
-        var ten = (v.hoc_sinh && v.hoc_sinh.ho_ten) || v.hoc_sinh_ma;
+        // KIN_TEN_HS (sql/94): người không được đọc tên thì chỉ thấy "Một em", không lộ mã
+        var ten = (v.hoc_sinh && v.hoc_sinh.ho_ten) || (window.CAU_HINH.KIN_TEN_HS ? 'Một em' : v.hoc_sinh_ma);
         if (v.ngay === t0) {
           moi.hsVang.push({ lop: v.lop, buoi: v.buoi, ma: v.hoc_sinh_ma, ten: ten, phep: v.phep });
         }
