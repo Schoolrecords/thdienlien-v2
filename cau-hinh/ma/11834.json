@@ -23,5 +23,6 @@
   "SO_LOP": 0,
   "SO_HOC_SINH": 0,
   "SO_CBGV": 0,
-  "_ten_moi": "TRƯỜNG TIỂU HỌC HÙNG CHÂU 1 = TH Diễn Lâm 1 (11834, trụ sở chính xóm Diễn Lâm) + TH Diễn Lâm 2 (11835, phân hiệu xóm Phúc Lâm), xã Hùng Châu."
+  "_ten_moi": "TRƯỜNG TIỂU HỌC HÙNG CHÂU 1 = TH Diễn Lâm 1 (11834, trụ sở chính xóm Diễn Lâm) + TH Diễn Lâm 2 (11835, phân hiệu xóm Phúc Lâm), xã Hùng Châu.",
+  "KIN_TEN_HS": true
 }
